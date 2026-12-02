@@ -148,31 +148,3 @@ No model shows a strong disagreement. The largest CV-to-test F1 gap is about 0.0
 **Honest caveat.** The fact that a linear model matches boosted trees suggests the signal is mostly simple and roughly linear (rainfall, fertilizer and irrigation dominate, as the Week 1 correlation scan showed). Gradient Boosting has a marginally higher CV recall (+0.0014), but this is well inside the noise, so it is not enough to justify a more complex model. Next steps could be tuning the decision threshold to trade precision for higher recall.
 
 **Validated scores of the selected model (5-fold CV on train):** accuracy 0.9208 ± 0.0025, precision 0.8935 ± 0.0033, recall 0.8785 ± 0.0073, F1 0.8859 ± 0.0039. Test set (reported once): accuracy 0.9187, F1 0.8832.
-
-## Week 2: Model comparison with cross-validation
-
-Five scikit-learn models were compared on the same Week 1 split. Each model sits in the same pipeline (scaling + one-hot encoding fitted inside every fold, so nothing leaks). Cross-validation is stratified 5-fold on the **training set only**; the test set is scored once per model and was **not** used to choose the winner.
-
-Run: `python src/compare_models.py` (writes `data/model_comparison.csv` and `data/model_comparison.md`).
-
-| Model | CV Accuracy | CV Precision | CV Recall | CV F1 | Test Acc | Test Prec | Test Recall | Test F1 |
-|---|---|---|---|---|---|---|---|---|
-| Logistic Regression | 0.9208 ± 0.0025 | 0.8935 ± 0.0033 | 0.8785 ± 0.0073 | 0.8859 ± 0.0039 | 0.9187 | 0.8884 | 0.8780 | 0.8832 |
-| Decision Tree | 0.8832 ± 0.0042 | 0.8308 ± 0.0036 | 0.8366 ± 0.0115 | 0.8336 ± 0.0068 | 0.8837 | 0.8267 | 0.8449 | 0.8357 |
-| Random Forest | 0.9149 ± 0.0023 | 0.8905 ± 0.0051 | 0.8630 ± 0.0089 | 0.8765 ± 0.0038 | 0.9157 | 0.8911 | 0.8649 | 0.8778 |
-| Gradient Boosting | 0.9193 ± 0.0024 | 0.8886 ± 0.0062 | 0.8799 ± 0.0070 | 0.8842 ± 0.0034 | 0.9183 | 0.8872 | 0.8783 | 0.8827 |
-| SVM (RBF) | 0.9181 ± 0.0024 | 0.8941 ± 0.0029 | 0.8689 ± 0.0084 | 0.8813 ± 0.0039 | 0.9194 | 0.8920 | 0.8757 | 0.8838 |
-
-### CV vs test agreement
-
-No model shows a strong disagreement. The largest CV-to-test F1 gap is about 0.003 (SVM and Logistic Regression), which is smaller than one fold-to-fold standard deviation (0.003 to 0.007). This means the test scores are consistent with the cross-validation estimates and there is no sign of overfitting to the split. The Decision Tree is clearly the weakest model on both measures (F1 about 0.83): a single tree is too unstable for this data.
-
-### Selected model: Logistic Regression
-
-**Which metric matters most: recall (with F1 as the tie-breaker).** For AgriPak, a missed low-yield field (false negative) means no intervention such as extra irrigation, fertilizer or an early sale plan, so the farm loses the crop value. A false alarm (false positive) only costs an unnecessary inspection or input. A miss is more expensive than a false alarm, so recall is the priority, but precision must not collapse, so F1 balances the two.
-
-**Why Logistic Regression.** Logistic Regression, Gradient Boosting and SVM are statistically tied: their CV F1 (0.8859, 0.8842, 0.8813) and CV recall (0.8785, 0.8799, 0.8689) differ by less than one standard deviation. Since accuracy cannot separate them, the tie is broken on simplicity: Logistic Regression has the highest CV F1 and CV accuracy, is the fastest to train (about 1 second versus about 30 to 75 seconds for the others), and its coefficients can be explained to farm managers. Random Forest and the Decision Tree have lower recall and were ruled out.
-
-**Honest caveat.** The fact that a linear model matches boosted trees suggests the signal is mostly simple and roughly linear (rainfall, fertilizer and irrigation dominate, as the Week 1 correlation scan showed). Gradient Boosting has a marginally higher CV recall (+0.0014), but this is well inside the noise, so it is not enough to justify a more complex model. Next steps could be tuning the decision threshold to trade precision for higher recall.
-
-**Validated scores of the selected model (5-fold CV on train):** accuracy 0.9208 ± 0.0025, precision 0.8935 ± 0.0033, recall 0.8785 ± 0.0073, F1 0.8859 ± 0.0039. Test set (reported once): accuracy 0.9187, F1 0.8832.
